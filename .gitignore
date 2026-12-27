@@ -1,4 +1,6 @@
-build/
-dist/
-*.spec
-__pycache__/
+bin/
+obj/
+.vs/
+*.user
+*.exe
+Release files/

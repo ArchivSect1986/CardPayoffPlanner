@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 is part of Windows 10 and 11, so the .exe needs nothing installed. -->
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>CardPayoffPlanner</AssemblyName>
+    <RootNamespace>CardPayoffPlanner</RootNamespace>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Card Payoff Planner</Product>
+    <AssemblyTitle>Card Payoff Planner</AssemblyTitle>
+    <Company>ArchivSect1986</Company>
+    <Authors>ArchivSect1986</Authors>
+    <!-- Everything goes in the one .exe: no .config or .pdb to carry around. -->
+    <DebugType>embedded</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <Resource Include="icon.ico" />
+    <!-- The same file the phone app uses, built in for when there's no internet. -->
+    <EmbeddedResource Include="..\..\docs\bank_rules.json" LogicalName="bank_rules.json" />
+  </ItemGroup>
+
+</Project>

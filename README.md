@@ -38,8 +38,10 @@ Edit `docs/bank_rules.json` here on GitHub, change the `updated` date and commit
 
 The idea came from [AshAllAboutMoney on TikTok](https://www.tiktok.com/@ashallaboutmoney), who works out card payoff plans by hand in a notebook. This is an independent program; she did not make it and is not affiliated with it.
 
-## Run or build it from source
+## Build it from source
 
-You need Python 3 with "Add to PATH" checked. `Run.bat` starts the program and `Build EXE.bat` makes `dist\CardPayoffPlanner.exe`.
+The Windows program is C# (WPF) on .NET Framework 4.8, which is part of Windows 10 and 11.
 
-Built with [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter).
+Open `windows/CardPayoffPlanner.sln` in Visual Studio and build **Release**, or double-click `windows/Build Release.bat`, which also makes the zip for a GitHub release. The phone app is in `docs`.
+
+Version 1.0.0 was written in Python. Its code is under the `v1.0.0` tag.
