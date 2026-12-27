@@ -87,7 +87,7 @@ ol{margin:0 0 12px;padding-left:1.3em}
   <section id="all" hidden></section>
   <section id="about" hidden>
     <h1>Card Payoff Planner</h1>
-    <p class="muted" style="margin-top:6px">Version 1.0.0, made by ArchivSect1986.<br>Inspired by <a href="https://www.tiktok.com/@ashallaboutmoney" target="_blank" rel="noopener">AshAllAboutMoney on TikTok</a>, who is not affiliated with this app.</p>
+    <p class="muted" style="margin-top:6px">Version 1.1.0, made by ArchivSect1986.<br>Inspired by <a href="https://www.tiktok.com/@ashallaboutmoney" target="_blank" rel="noopener">AshAllAboutMoney on TikTok</a>, who is not affiliated with this app.</p>
     <div class="box" id="installBox">
       <h2>Put it on your home screen</h2>
       <button class="primary" id="install" hidden>Install app</button>
@@ -488,7 +488,11 @@ function edit(index) {
   $("editor").scrollTop = 0;
 }
 function read(id, label, lo, hi) {
-  const text = $(id).value.replace(/[$,%\s]/g, ""), v = Number(text);
+  // "5,000.50" and "5 000,50" (how it's often written in Quebec) both mean 5000.50
+  let text = $(id).value.replace(/[$%\s]/g, "");
+  if (/^\d*,\d{1,2}$/.test(text)) text = text.replace(",", ".");
+  text = text.replace(/,/g, "");
+  const v = /^[+-]?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
   let problem = "";
   if (!text || !Number.isFinite(v)) problem = `${label} needs to be a number.`;
   else if (v < lo || v > hi) problem = `${label} needs to be between ${lo.toLocaleString("en-US")} and ${hi.toLocaleString("en-US")}.`;
