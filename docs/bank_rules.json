@@ -1,0 +1,62 @@
+{
+  "about": "Each bank's minimum payment is the highest item in its list. flat = dollars, percent = % of the balance, interest = add the month's interest. Example: 10 dollars + interest is {flat 10, interest true}. Change updated to today's date when you edit this.",
+  "updated": "2026-12-27",
+  "regions": {
+    "Canada": {
+      "American Express": [{"flat": 10, "interest": true}],
+      "BMO": [{"flat": 10, "interest": true}],
+      "Brim Financial": [{"flat": 10, "interest": true}],
+      "Canadian Tire Bank": [{"flat": 10, "interest": true}],
+      "Capital One": [{"flat": 10}, {"percent": 1, "interest": true}],
+      "CIBC": [{"flat": 10, "interest": true}],
+      "Desjardins": [{"flat": 10}, {"percent": 5}],
+      "Home Trust": [{"flat": 10}, {"percent": 3}],
+      "MBNA": [{"flat": 10, "interest": true}],
+      "National Bank": [{"flat": 10}, {"percent": 2.5}],
+      "Neo Financial": [{"flat": 10, "interest": true}],
+      "PC Financial": [{"flat": 10}, {"percent": 2.2}, {"flat": 1, "interest": true}],
+      "RBC": [{"flat": 10, "interest": true}],
+      "Rogers Bank": [{"flat": 10, "interest": true}, {"percent": 2}],
+      "Scotiabank": [{"flat": 10, "interest": true}],
+      "Simplii Financial": [{"flat": 10, "interest": true}],
+      "Tangerine": [{"flat": 10, "interest": true}],
+      "TD": [{"flat": 10, "interest": true}],
+      "Not listed: $10 + interest": [{"flat": 10, "interest": true}],
+      "Not listed: 3% of balance": [{"flat": 10}, {"percent": 3}]
+    },
+    "Quebec": {
+      "American Express": [{"flat": 10}, {"percent": 5}],
+      "BMO": [{"flat": 10}, {"percent": 5}],
+      "Brim Financial": [{"flat": 10}, {"percent": 5}],
+      "Canadian Tire Bank": [{"flat": 10, "interest": true}, {"percent": 5}],
+      "Capital One": [{"flat": 15}, {"percent": 5}],
+      "CIBC": [{"flat": 10}, {"percent": 5}],
+      "Desjardins": [{"flat": 10}, {"percent": 5}],
+      "Home Trust": [{"flat": 10}, {"percent": 5}],
+      "MBNA": [{"flat": 10}, {"percent": 5}],
+      "National Bank": [{"flat": 10}, {"percent": 5}],
+      "Neo Financial": [{"flat": 10}, {"percent": 5}],
+      "PC Financial": [{"flat": 10}, {"percent": 5}, {"flat": 1, "interest": true}],
+      "RBC": [{"flat": 10}, {"percent": 5}],
+      "Rogers Bank": [{"flat": 10, "interest": true}, {"percent": 5}],
+      "Scotiabank": [{"flat": 10}, {"percent": 5}],
+      "Tangerine": [{"flat": 10}, {"percent": 5}],
+      "TD": [{"flat": 10}, {"percent": 5}],
+      "Not listed: 5% of balance": [{"flat": 10}, {"percent": 5}]
+    },
+    "United States": {
+      "Amazon Store Card": [{"flat": 29}, {"percent": 1, "interest": true}],
+      "American Express": [{"flat": 40}, {"percent": 2}, {"percent": 1, "interest": true}],
+      "Bank of America": [{"flat": 35}, {"percent": 1, "interest": true}],
+      "Barclays": [{"flat": 30}, {"percent": 1, "interest": true}],
+      "Capital One": [{"flat": 25}, {"percent": 1, "interest": true}],
+      "CareCredit": [{"flat": 30}, {"percent": 3.25}, {"percent": 1, "interest": true}],
+      "Chase": [{"flat": 40}, {"percent": 1, "interest": true}],
+      "Citi": [{"flat": 41}, {"percent": 1, "interest": true}],
+      "Discover": [{"flat": 35}, {"percent": 2}, {"percent": 1, "interest": true}],
+      "U.S. Bank": [{"flat": 40, "interest": true}, {"percent": 1, "interest": true}],
+      "Wells Fargo": [{"flat": 25}, {"percent": 1, "interest": true}],
+      "Not listed: 1% + interest": [{"flat": 40}, {"percent": 1, "interest": true}]
+    }
+  }
+}

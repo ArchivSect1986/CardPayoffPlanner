@@ -1,0 +1,15 @@
+Card Payoff Planner - putting it on GitHub
+
+1. Make a Public repo named CardPayoffPlanner on the ArchivSect1986 account.
+2. Click Add file, then Upload files. Drag in everything from this folder,
+   including the whole "docs" folder, and commit.
+3. Phone app: go to Settings, then Pages. Under "Branch" pick main and /docs,
+   then Save. After a minute or two it will be at:
+   https://archivsect1986.github.io/CardPayoffPlanner/
+4. Windows program: go to Releases, make a new release tagged v1.0.0 and
+   attach CardPayoffPlanner_exe.zip.
+
+When a bank changes its minimum payment rule:
+Open docs/bank_rules.json on GitHub, click the pencil, change that bank's line
+and the "updated" date, then commit. Everyone gets it the next time they open
+the app with internet. No new release needed.

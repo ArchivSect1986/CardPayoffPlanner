@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card Payoff Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Work out a month-by-month plan to pay off a credit card. Free, and your card details stay on your phone.">
+<meta name="theme-color" content="#10151f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Card Payoff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--bg:#10151f;--panel:#182030;--field:#212c40;--line:#2c3950;--text:#e8edf6;--muted:#a3b0c6;--blue:#2f7df6;--link:#8ab6ff;
+--red:#c93a3a;--red-t:#fff;--orange:#e08a2b;--orange-t:#1a1206;--yellow:#ecd04a;--yellow-t:#1d1903;--green:#43b75d;--green-t:#06180b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:46px;padding:10px 16px;background:var(--field);touch-action:manipulation}
+button.primary{background:#2468d8;color:#fff;font-weight:650;width:100%}
+button.plain{background:none;color:var(--muted)}
+button.danger{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1{font-size:1.75rem;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1.1rem;margin:0 0 6px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.num{font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 20px;padding:4px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;max-width:230px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px}
+.chip span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip small{display:block;font-size:.78rem;line-height:1.1;text-align:left;opacity:.9}
+.chip[aria-pressed=true]{background:#2468d8;color:#fff}
+.chip.add{padding:6px 14px;color:var(--link)}
+.badge{border-radius:6px;padding:3px 7px;font-weight:700;font-size:.85rem}
+.red{background:var(--red);color:var(--red-t)}.orange{background:var(--orange);color:var(--orange-t)}
+.yellow{background:var(--yellow);color:var(--yellow-t)}.green{background:var(--green);color:var(--green-t)}
+.sum{margin:8px 0 16px;color:var(--muted)}
+.warn{background:#ecb04a;color:#1a1206;border-radius:10px;padding:12px 14px;font-weight:600;margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+table{width:100%;border-collapse:separate;border-spacing:0 3px}
+th{font-size:.85rem;font-weight:600;color:var(--muted);text-align:right;padding:4px 10px}
+td{text-align:right;padding:9px 10px;vertical-align:top}
+th:first-child,td:first-child{text-align:left;width:3.4em}
+td:first-child{border-radius:8px 0 0 8px;font-weight:700} td:last-child{border-radius:0 8px 8px 0}
+td b{font-size:1.06rem} td small{display:block;font-size:.8rem}
+.box{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:14px}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.head h2{margin:0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px}
+.cell{border-radius:7px;padding:6px 2px;text-align:center;font-size:.85rem}
+.cell b{display:block;font-size:.78rem;font-weight:600}
+.cell.done{background:var(--field);color:var(--muted)}
+nav{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center}
+nav button{flex:1;max-width:213px;background:none;border-radius:0;min-height:58px;color:var(--muted);border-top:3px solid transparent}
+nav button[aria-current=page]{color:#fff;font-weight:650;border-top-color:var(--blue)}
+dialog{border:0;color:var(--text);background:var(--panel);width:100%;max-width:640px;max-height:94dvh;margin:auto auto 0;border-radius:18px 18px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+dialog::backdrop{background:#000a}
+.field{display:grid;grid-template-columns:1fr 9.5em;align-items:center;gap:12px;margin-bottom:8px}
+.field input,.field select{width:100%;min-height:46px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.field.wide{grid-template-columns:auto 1fr}
+fieldset{border:0;padding:0;margin:14px 0 8px}
+legend{padding:0;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--field);border-radius:12px;padding:3px}
+.seg label{position:relative;text-align:center;border-radius:9px;padding:11px 0;font-size:.84rem;white-space:nowrap}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:#2468d8;color:#fff;font-weight:650}
+.seg label:has(:focus-visible){outline:3px solid var(--link)}
+.error{color:#ff9d9d;min-height:1.45em;margin:4px 0 6px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+a{color:var(--link)}
+ol{margin:0 0 12px;padding-left:1.3em}
+@media(min-width:700px){dialog{margin:auto;border-radius:18px}}
+</style>
+</head>
+<body>
+<main>
+  <section id="plan">
+    <div class="chips" id="chips"></div>
+    <div id="planBody"></div>
+  </section>
+  <section id="all" hidden></section>
+  <section id="about" hidden>
+    <h1>Card Payoff Planner</h1>
+    <p class="muted" style="margin-top:6px">Version 1.0.0, made by ArchivSect1986.<br>Inspired by <a href="https://www.tiktok.com/@ashallaboutmoney" target="_blank" rel="noopener">AshAllAboutMoney on TikTok</a>, who is not affiliated with this app.</p>
+    <div class="box" id="installBox">
+      <h2>Put it on your home screen</h2>
+      <button class="primary" id="install" hidden>Install app</button>
+      <div id="installSteps">
+        <p><strong>iPhone:</strong> open this page in Safari, tap Share, then Add to Home Screen.</p>
+        <p style="margin:0"><strong>Android:</strong> open this page in Chrome, tap the three-dot menu, then Add to Home screen.</p>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Back up your cards</h2>
+      <p class="muted">Clearing your browser data erases your cards, so keep a copy. You can also load the <span style="overflow-wrap:anywhere">card_payoff_data.json</span> file from the Windows version.</p>
+      <div class="acts"><button id="backup">Save backup</button><button id="restore">Load backup</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <p class="small" id="backupMsg" role="status" style="margin:10px 0 0"></p>
+    </div>
+    <div class="box">
+      <h2>Good to know</h2>
+      <p>Results are estimates, not financial advice. Interest is worked out monthly, but most cards charge it daily, so your statement will differ a little.</p>
+      <p>Minimum payments use each bank's usual rule, without fees or past-due amounts. Some cards differ. The app gets the newest rules when you open it. Last updated: <span id="rulesDate"></span>.</p>
+      <p>Plans assume no new purchases or fees. Always pay at least the minimum on your statement.</p>
+      <p style="margin:0">Your card details stay on this device and are never sent anywhere. The app never asks for a card number.</p>
+    </div>
+  </section>
+</main>
+<nav aria-label="Main">
+  <button data-view="plan" aria-current="page">Plan</button>
+  <button data-view="all">All cards</button>
+  <button data-view="about">About</button>
+</nav>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <form id="form" novalidate>
+    <h2 id="edTitle"></h2>
+    <div class="field wide"><label for="f-name">Card name</label><input id="f-name" maxlength="40" autocomplete="off"></div>
+    <div class="field wide"><label for="f-type">Card type</label><select id="f-type"></select></div>
+    <div class="field"><label for="f-limit">Limit ($)</label><input id="f-limit" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label for="f-balance">Balance ($)</label><input id="f-balance" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label for="f-apr">Interest rate (%)</label><input id="f-apr" inputmode="decimal" autocomplete="off"></div>
+    <div class="field wide"><label for="f-region">Where you live</label><select id="f-region"></select></div>
+    <div class="field wide"><label for="f-bank">Card's bank</label><select id="f-bank"></select></div>
+    <div class="field" id="w-minimum"><label for="f-minimum">Minimum payment ($)</label><input id="f-minimum" inputmode="decimal" autocomplete="off"></div>
+    <fieldset><legend>Plan type</legend>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="Even steps">Even steps</label>
+        <label><input type="radio" name="mode" value="Same payment">Same payment</label>
+        <label><input type="radio" name="mode" value="My budget">My budget</label>
+      </div>
+    </fieldset>
+    <p class="small muted" id="modeHelp"></p>
+    <div class="field" id="w-months"><label for="f-months">Pay off in (months)</label><input id="f-months" inputmode="numeric" autocomplete="off"></div>
+    <div class="field" id="w-budget"><label for="f-budget">I can pay ($ a month)</label><input id="f-budget" inputmode="decimal" autocomplete="off"></div>
+    <p class="error" id="error" role="alert"></p>
+    <button class="primary">Save and calculate</button>
+    <div class="acts"><button type="button" class="plain" id="cancel">Cancel</button><button type="button" class="plain" id="delete">Delete card</button></div>
+  </form>
+</dialog>
+
+<script>
+/* MATHS: same rules as the Windows version. Money is whole cents. */
+const MAX_MONTHS = 600, MODES = ["Even steps", "Same payment", "My budget"];
+const interestOn = (balance, apr) => Math.floor(balance * apr / 1200 + 0.5);
+function runFixed(balance, apr, payment) {
+  const rows = [];
+  while (balance > 0) {
+    const interest = interestOn(balance, apr);
+    if (payment <= interest || rows.length >= MAX_MONTHS) return null;
+    const pay = Math.min(payment, balance + interest), end = balance + interest - pay;
+    rows.push({start: balance, interest, payment: pay, principal: balance - end, end});
+    balance = end;
+  }
+  return rows;
+}
+function planSteps(balance, limit, apr, months) {
+  const pct = Math.floor(balance * 100 / limit / months + 1e-9);
+  const step = Math.floor(limit * pct / 100) || Math.max(1, Math.floor(balance / months));
+  const rows = [];
+  for (let m = 0; m < months && balance > 0; m++) {
+    const principal = m === months - 1 ? balance : Math.min(step, balance);
+    const interest = interestOn(balance, apr);
+    rows.push({start: balance, interest, payment: principal + interest, principal, end: balance - principal});
+    balance -= principal;
+  }
+  return rows;
+}
+function planLevel(balance, apr, months) {
+  let low = 1, high = balance + interestOn(balance, apr);
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2), rows = runFixed(balance, apr, mid);
+    if (rows && rows.length <= months) high = mid; else low = mid + 1;
+  }
+  return runFixed(balance, apr, low);
+}
+function makePlan(c) {
+  if (c.balance <= 0) return [];
+  if (c.mode === MODES[0]) return planSteps(c.balance, c.limit, c.apr, c.months);
+  if (c.mode === MODES[1]) return planLevel(c.balance, c.apr, c.months);
+  return runFixed(c.balance, c.apr, c.budget);
+}
+// The built-in copy of bank_rules.json, for when that can't be loaded.
+// Each bank's minimum payment rule, checked December 2026 against card agreements and
+// published comparisons. A rule is a list of [flat cents, hundredths of a percent of the
+// balance, 1 if the month's interest is added]; the minimum is the highest one.
+// Fees and past-due amounts are extra. Banks change these, so it's shown as an estimate.
+const OWN = "I'll type it in";
+let rulesDate = "2026-12-27";
+let BANKS = {
+    "Canada": {
+        "American Express": [[1000, 0, 1]],
+        "BMO": [[1000, 0, 1]],
+        "Brim Financial": [[1000, 0, 1]],
+        "Canadian Tire Bank": [[1000, 0, 1]],
+        "Capital One": [[1000, 0, 0], [0, 100, 1]],
+        "CIBC": [[1000, 0, 1]],
+        "Desjardins": [[1000, 0, 0], [0, 500, 0]],
+        "Home Trust": [[1000, 0, 0], [0, 300, 0]],
+        "MBNA": [[1000, 0, 1]],
+        "National Bank": [[1000, 0, 0], [0, 250, 0]],
+        "Neo Financial": [[1000, 0, 1]],
+        "PC Financial": [[1000, 0, 0], [0, 220, 0], [100, 0, 1]],
+        "RBC": [[1000, 0, 1]],
+        "Rogers Bank": [[1000, 0, 1], [0, 200, 0]],
+        "Scotiabank": [[1000, 0, 1]],
+        "Simplii Financial": [[1000, 0, 1]],
+        "Tangerine": [[1000, 0, 1]],
+        "TD": [[1000, 0, 1]],
+        "Not listed: $10 + interest": [[1000, 0, 1]],
+        "Not listed: 3% of balance": [[1000, 0, 0], [0, 300, 0]],
+    },
+    "Quebec": {
+        "American Express": [[1000, 0, 0], [0, 500, 0]],
+        "BMO": [[1000, 0, 0], [0, 500, 0]],
+        "Brim Financial": [[1000, 0, 0], [0, 500, 0]],
+        "Canadian Tire Bank": [[1000, 0, 1], [0, 500, 0]],
+        "Capital One": [[1500, 0, 0], [0, 500, 0]],
+        "CIBC": [[1000, 0, 0], [0, 500, 0]],
+        "Desjardins": [[1000, 0, 0], [0, 500, 0]],
+        "Home Trust": [[1000, 0, 0], [0, 500, 0]],
+        "MBNA": [[1000, 0, 0], [0, 500, 0]],
+        "National Bank": [[1000, 0, 0], [0, 500, 0]],
+        "Neo Financial": [[1000, 0, 0], [0, 500, 0]],
+        "PC Financial": [[1000, 0, 0], [0, 500, 0], [100, 0, 1]],
+        "RBC": [[1000, 0, 0], [0, 500, 0]],
+        "Rogers Bank": [[1000, 0, 1], [0, 500, 0]],
+        "Scotiabank": [[1000, 0, 0], [0, 500, 0]],
+        "Tangerine": [[1000, 0, 0], [0, 500, 0]],
+        "TD": [[1000, 0, 0], [0, 500, 0]],
+        "Not listed: 5% of balance": [[1000, 0, 0], [0, 500, 0]],
+    },
+    "United States": {
+        "Amazon Store Card": [[2900, 0, 0], [0, 100, 1]],
+        "American Express": [[4000, 0, 0], [0, 200, 0], [0, 100, 1]],
+        "Bank of America": [[3500, 0, 0], [0, 100, 1]],
+        "Barclays": [[3000, 0, 0], [0, 100, 1]],
+        "Capital One": [[2500, 0, 0], [0, 100, 1]],
+        "CareCredit": [[3000, 0, 0], [0, 325, 0], [0, 100, 1]],
+        "Chase": [[4000, 0, 0], [0, 100, 1]],
+        "Citi": [[4100, 0, 0], [0, 100, 1]],
+        "Discover": [[3500, 0, 0], [0, 200, 0], [0, 100, 1]],
+        "U.S. Bank": [[4000, 0, 1], [0, 100, 1]],
+        "Wells Fargo": [[2500, 0, 0], [0, 100, 1]],
+        "Not listed: 1% + interest": [[4000, 0, 0], [0, 100, 1]],
+    },
+};
+const defaultBank = region => Object.keys(BANKS[region]).find(b => b.startsWith("Not listed"));
+// The card's rule, or the region's usual one if its bank has left the list.
+const rulesFor = c => BANKS[c.region][c.bank] || BANKS[c.region][defaultBank(c.region)];
+// Checks a rules file and switches to it unless it's older than the rules in use.
+function useRules(data) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(data.updated)) throw new Error("bad date");
+  const rules = {};
+  for (const region of Object.keys(BANKS)) {
+    rules[region] = {};
+    for (const [bank, items] of Object.entries(data.regions[region])) {
+      const legs = items.map(({flat = 0, percent = 0, interest}) => {
+        if (!(flat >= 0 && flat <= 1000 && percent >= 0 && percent <= 100)) throw new Error("number out of range");
+        return [Math.round(flat * 100), Math.round(percent * 100), interest === true ? 1 : 0];
+      });
+      if (!bank || bank.length > 60 || !legs.flat().some(Boolean)) throw new Error("bad rule");
+      rules[region][bank] = legs;
+    }
+    if (!Object.keys(rules[region]).some(b => b.startsWith("Not listed"))) throw new Error("no usual rule");
+  }
+  if (data.updated < rulesDate) return false;
+  rulesDate = data.updated;
+  BANKS = rules;
+  return true;
+}
+function minimumFor(c, row, month) {
+  const owed = row.start + row.interest;
+  if (c.bank === OWN) return month === 1 && c.minimum ? Math.min(c.minimum, owed) : null;  // typed amounts only fit this statement
+  return Math.min(owed, Math.max(...rulesFor(c).map(([flat, part, plus]) =>
+    flat + Math.floor((row.start * part + 5000) / 10000) + row.interest * plus)));
+}
+function ruleText(c) {
+  const parts = rulesFor(c).map(([flat, part, plus]) =>
+    [flat && "$" + flat / 100, part && part / 100 + "% of the balance", plus && "interest"].filter(Boolean).join(" + "));
+  if (parts.length === 1) return parts[0];
+  return (parts.length === 2 ? "the higher of " : "the highest of ") + parts.slice(0, -1).join(", ") + " or " + parts.at(-1);
+}
+function defaultName(bank, kind, number) {
+  const known = bank === OWN || bank.startsWith("Not listed") ? "" : bank;
+  if (kind === "Other" || known.includes(kind)) return known || "Card " + number;
+  return `${known} ${kind}`.trim();
+}
+/* END MATHS */
+
+const KEY = "card-payoff-planner", $ = id => document.getElementById(id);
+// Just a label for telling cards apart; it doesn't change the maths.
+const TYPES = ["Visa", "Mastercard", "American Express", "Discover", "Store card", "Other"];
+const HELP = {
+  "Even steps": "The balance drops by the same amount each month, plus interest. Payments start higher and shrink; the last month clears what's left.",
+  "Same payment": "One payment amount, the same every month until it's gone.",
+  "My budget": "Enter what you can pay each month and see how long it takes."
+};
+const cash = new Intl.NumberFormat("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const money = c => "$" + cash.format(c / 100);
+const dollars = c => c >= 1e7 ? "$" + (Math.ceil(c / 1e4) / 10).toLocaleString("en-US") + "k" : "$" + Math.ceil(c / 100).toLocaleString("en-US");
+const util = (b, l) => l ? b * 100 / l : 0;
+const band = p => p >= 50 ? "red" : p >= 30 ? "orange" : p >= 10 ? "yellow" : "green";
+const pctText = p => p > 0 && p < 1 ? "<1%" : Math.round(p) + "%";
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+const tag = c => c.type === "Other" || c.name.toLowerCase().includes(c.type.toLowerCase()) ? "" : c.type;
+function cleanCard(r) {
+  const n = (v, lo, hi) => {
+    v = Number(v);
+    if (!Number.isFinite(v)) throw new Error("bad number");
+    return Math.min(hi, Math.max(lo, v));
+  };
+  const cents = (v, lo) => Math.round(n(v, lo, 1e9));
+  let {region, bank} = r;
+  if (!Object.hasOwn(BANKS, region)) {  // saved by an older version
+    const old = r.min_rule ?? (r.minimum > 0 ? "own" : "");
+    region = {qc5: "Quebec", us1: "United States"}[old] || "Canada";
+    bank = {own: OWN, ca3: "Not listed: 3% of balance"}[old];
+  }
+  bank = typeof bank === "string" && bank ? bank.slice(0, 60) : defaultBank(region);
+  return {name: String(r.name).slice(0, 40), type: TYPES.includes(r.type) ? r.type : "Other", balance: cents(r.balance, 0), limit: cents(r.limit, 1),
+    apr: n(r.apr, 0, 100), months: Math.round(n(r.months, 1, MAX_MONTHS)), budget: cents(r.budget ?? 0, 0),
+    minimum: cents(r.minimum ?? 0, 0),
+    region, bank, mode: MODES.includes(r.mode) ? r.mode : MODES[0]};
+}
+
+const framed = self !== top;  // previews inside another page can't save files or install
+
+let cards = [], current = 0, editing = null, canSave = true;
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) cards = JSON.parse(saved).cards.map(cleanCard);
+} catch (e) { cards = []; }
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({cards})); canSave = true; }
+  catch (e) { canSave = false; }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+function draw() {
+  const chips = $("chips");
+  chips.replaceChildren(...cards.map((c, i) => {
+    const p = util(c.balance, c.limit);
+    const b = el("button", {className: "chip", onclick: () => { current = i; draw(); }},
+      el("span", {}, c.name, ...(tag(c) ? [el("small", {textContent: tag(c)})] : [])), el("span", {className: "badge num " + band(p), textContent: pctText(p)}));
+    b.setAttribute("aria-pressed", i === current);
+    return b;
+  }));
+  if (cards.length) chips.append(el("button", {className: "chip add", textContent: "+ Add card", onclick: () => edit(null)}));
+  chips.hidden = !cards.length;
+  const on = chips.children[current];
+  if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - 16;
+  drawPlan();
+  drawAll();
+  $("rulesDate").textContent = rulesDate;
+}
+
+function drawPlan() {
+  const body = $("planBody");
+  body.replaceChildren();
+  if (!canSave) body.append(el("p", {className: "warn", textContent: "This browser isn't letting the app save. Your cards will be gone when you close it."}));
+  const c = cards[current];
+  if (!c) {
+    body.append(el("h1", {textContent: "Pay off your credit card, month by month"}),
+      el("p", {className: "sum", textContent: "Enter your limit, balance and interest rate, then pick how fast you want it gone. You'll see what to pay each month until it hits zero."}),
+      el("button", {className: "primary", textContent: "Add a card", onclick: () => edit(null)}));
+    return;
+  }
+  const rows = makePlan(c);
+  const change = el("button", {textContent: "Edit card", onclick: () => edit(current)});
+  if (!rows || !rows.length) {
+    body.append(
+      el("h1", {textContent: rows ? c.name + " is paid off" : "That payment won't clear the card"}),
+      el("p", {className: "sum", textContent: rows ? "There's no balance left on this card."
+        : `Interest alone is about ${money(interestOn(c.balance, c.apr))} a month. Your payment has to be comfortably above that.`}),
+      change);
+    return;
+  }
+  const first = rows[0], total = rows.reduce((s, r) => s + r.interest, 0), n = rows.length;
+  body.append(el("h1", {className: "num", textContent: `Pay ${money(first.payment)} this month`}),
+    el("p", {className: "sum num", textContent: `${money(first.principal)} off the balance + ${money(first.interest)} interest. Paid off in ${n} month${n === 1 ? "" : "s"}, with ${money(total)} interest in total.`}));
+  const guess = c.bank !== OWN, least = rows.map((r, i) => minimumFor(c, r, i + 1));
+  if (least[0] !== null) body.append(el("p", {className: "box num"}, `Card's minimum this month: ${guess ? "about " : ""}`, el("b", {textContent: money(least[0])}),
+    ...(guess ? [el("span", {className: "small muted", style: "display:block", textContent: `Estimate using ${ruleText(c)}. Your statement has the exact amount.`})] : [])));
+  const low = rows.findIndex((r, i) => least[i] !== null && r.payment < least[i]);
+  if (low >= 0) body.append(el("p", {className: "warn", textContent: `In month ${low + 1}, this plan pays less than the card's ${guess ? "estimated " : ""}${money(least[low])} minimum. Pay at least the minimum to avoid late fees, or choose a faster plan.`}));
+  body.append(el("div", {className: "row2"}, change,
+    el("button", {hidden: framed, textContent: "Save as CSV", onclick: () => exportCsv(c, rows)})));
+  const tbody = el("tbody");
+  rows.forEach((r, i) => {
+    const p = util(r.end, c.limit);
+    tbody.append(el("tr", {className: "num " + band(p)}, el("td", {textContent: i + 1}),
+      el("td", {}, el("b", {textContent: money(r.payment)}), el("small", {textContent: money(r.interest) + " interest"}),
+        ...(least[i] === null ? [] : [el("small", {textContent: `${guess ? "est. " : ""}min. ${money(least[i])}`})])),
+      el("td", {}, el("b", {textContent: r.end ? money(r.end) : "ZERO"}), el("small", {textContent: pctText(p) + " used"}))));
+  });
+  const head = el("tr", {}, ...["Month", "Pay this", "Balance left"].map(t => el("th", {textContent: t, scope: "col"})));
+  body.append(el("table", {}, el("thead", {}, head), tbody),
+    el("p", {className: "small muted", style: "margin-top:12px", textContent: "Estimate only, not financial advice. Always pay at least the minimum on your statement."}));
+}
+
+function drawAll() {
+  const box = $("all");
+  box.replaceChildren();
+  if (!cards.length) {
+    box.append(el("h1", {textContent: "No cards yet"}),
+      el("p", {className: "sum", textContent: "Add your cards to see them all together, and what to pay to bring each one down."}),
+      el("button", {className: "primary", textContent: "Add a card", onclick: () => edit(null)}));
+    return;
+  }
+  const b = cards.reduce((s, c) => s + c.balance, 0), l = cards.reduce((s, c) => s + c.limit, 0);
+  box.append(el("h1", {className: "num", textContent: `${pctText(util(b, l))} of your credit used`}),
+    el("p", {className: "sum num", textContent: `${money(b)} of ${money(l)} across ${cards.length} card${cards.length === 1 ? "" : "s"}. Each box shows what to pay to get down to that %.`}));
+  for (const c of cards) {
+    const p = util(c.balance, c.limit), grid = el("div", {className: "grid num"});
+    for (let t = 90; t >= 0; t -= 10) {
+      const need = c.balance - Math.floor(c.limit * t / 100);
+      grid.append(el("div", {className: "cell " + (need > 0 ? band(t) : "done")},
+        el("b", {textContent: t + "%"}), need > 0 ? dollars(need) : "Done"));
+    }
+    box.append(el("div", {className: "box"},
+      el("div", {className: "head"}, el("h2", {textContent: c.name}), el("span", {className: "badge num " + band(p), textContent: pctText(p)})),
+      el("div", {className: "small muted num", textContent: `${tag(c) ? tag(c) + ", " : ""}${money(c.balance)} of ${money(c.limit)} at ${c.apr}%`}), grid));
+  }
+}
+
+function show(view) {
+  for (const id of ["plan", "all", "about"]) $(id).hidden = id !== view;
+  document.querySelectorAll("nav button").forEach(b =>
+    b.dataset.view === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
+
+/* ---- editor ---- */
+const modeNow = () => document.querySelector("[name=mode]:checked").value;
+function modeChanged() {
+  const m = modeNow();
+  $("modeHelp").textContent = HELP[m];
+  $("w-months").hidden = m === MODES[2];
+  $("w-budget").hidden = m !== MODES[2];
+}
+document.querySelectorAll("[name=mode]").forEach(r => r.onchange = modeChanged);
+$("f-type").append(...TYPES.map(t => el("option", {textContent: t})));
+$("f-region").append(...Object.keys(BANKS).map(t => el("option", {textContent: t})));
+const bankChanged = () => { $("w-minimum").hidden = $("f-bank").value !== OWN; };
+function setBank(region, bank) {
+  const names = [...Object.keys(BANKS[region]), OWN];
+  $("f-region").value = region;
+  $("f-bank").replaceChildren(...names.map(t => el("option", {textContent: t})));
+  $("f-bank").value = names.includes(bank) ? bank : defaultBank(region);
+  bankChanged();
+}
+$("f-region").onchange = () => setBank($("f-region").value, $("f-bank").value);
+$("f-bank").onchange = bankChanged;
+
+function edit(index) {
+  editing = index;
+  const c = index === null ? null : cards[index], amt = v => v ? (v / 100).toFixed(2) : "";
+  $("edTitle").textContent = c ? "Edit card" : "Add a card";
+  $("f-name").value = c ? c.name : "";
+  $("f-type").value = c ? c.type : "Visa";
+  $("f-limit").value = c ? amt(c.limit) : "";
+  $("f-balance").value = c ? (c.balance / 100).toFixed(2) : "";
+  $("f-apr").value = c ? c.apr : "";
+  $("f-minimum").value = c ? amt(c.minimum) : "";
+  $("f-months").value = c ? c.months : 12;
+  $("f-budget").value = c ? amt(c.budget) : "";
+  document.querySelector(`[name=mode][value="${c ? c.mode : MODES[0]}"]`).checked = true;
+  setBank(c ? c.region : cards.length ? cards[cards.length - 1].region : "Canada", c && c.bank);
+  modeChanged();
+  $("error").textContent = "";
+  $("delete").hidden = !c;
+  $("delete").textContent = "Delete card";
+  $("delete").className = "plain";
+  $("editor").showModal();
+  $("editor").scrollTop = 0;
+}
+function read(id, label, lo, hi) {
+  const text = $(id).value.replace(/[$,%\s]/g, ""), v = Number(text);
+  let problem = "";
+  if (!text || !Number.isFinite(v)) problem = `${label} needs to be a number.`;
+  else if (v < lo || v > hi) problem = `${label} needs to be between ${lo.toLocaleString("en-US")} and ${hi.toLocaleString("en-US")}.`;
+  if (problem) { $(id).focus(); throw new Error(problem); }
+  return v;
+}
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const old = editing === null ? {} : cards[editing], cents = (...a) => Math.round(read(...a) * 100), mode = modeNow();
+  try {
+    const c = {
+      name: $("f-name").value.trim() || defaultName($("f-bank").value, $("f-type").value, cards.length + 1),
+      type: $("f-type").value,
+      limit: cents("f-limit", "Limit", 1, 1e7), balance: cents("f-balance", "Balance", 0, 1e7),
+      apr: read("f-apr", "Interest rate", 0, 100), months: old.months || 12, budget: old.budget || 0,
+      region: $("f-region").value, bank: $("f-bank").value,
+      minimum: $("f-bank").value === OWN && $("f-minimum").value.trim() ? cents("f-minimum", "Minimum payment", 0, 1e7) : 0, mode};
+    if (mode === MODES[2]) c.budget = cents("f-budget", "Monthly payment", 1, 1e7);
+    else {
+      c.months = read("f-months", "Months", 1, MAX_MONTHS);
+      if (!Number.isInteger(c.months)) throw new Error("Months needs to be a whole number.");
+    }
+    if (editing === null) { cards.push(c); current = cards.length - 1; } else cards[editing] = c;
+  } catch (err) { $("error").textContent = err.message; return; }
+  save();
+  draw();
+  show("plan");
+  $("editor").close();
+};
+$("cancel").onclick = () => $("editor").close();
+$("delete").onclick = e => {
+  if (e.target.className !== "danger") {
+    e.target.className = "danger";
+    e.target.textContent = "Tap again to delete";
+    return;
+  }
+  cards.splice(editing, 1);
+  current = 0;
+  save();
+  draw();
+  $("editor").close();
+};
+
+/* ---- files ---- */
+async function giveFile(name, type, text) {
+  const file = new File([text], name, {type});
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }
+  }
+  const a = el("a", {href: URL.createObjectURL(file), download: name});
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+function exportCsv(c, rows) {
+  const d = v => (v / 100).toFixed(2);
+  const lines = [["Month", "Balance", "Payment", "Minimum", "Interest", "Off the balance", "Balance left", "Utilization %"],
+    ...rows.map((r, i) => [i + 1, d(r.start), d(r.payment), minimumFor(c, r, i + 1) === null ? "" : d(minimumFor(c, r, i + 1)), d(r.interest), d(r.principal), d(r.end), util(r.end, c.limit).toFixed(1)])];
+  giveFile((c.name.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "card") + " payoff plan.csv", "text/csv", lines.map(l => l.join(",")).join("\r\n"));
+}
+$("backup").onclick = async () => {
+  if (!cards.length) { $("backupMsg").textContent = "There are no cards to back up yet."; return; }
+  if (await giveFile("card_payoff_data.json", "application/json", JSON.stringify({cards}, null, 2)))
+    $("backupMsg").textContent = "Backup file created.";
+};
+$("restore").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const loaded = JSON.parse(await file.text()).cards.map(cleanCard);
+    const have = new Set(cards.map(c => JSON.stringify(cleanCard(c))));
+    const fresh = loaded.filter(c => !have.has(JSON.stringify(c)));
+    cards.push(...fresh);
+    save();
+    draw();
+    $("backupMsg").textContent = fresh.length ? `Added ${fresh.length} card${fresh.length === 1 ? "" : "s"}.` : "You already have every card in that file.";
+  } catch (err) { $("backupMsg").textContent = "That file isn't a Card Payoff Planner backup."; }
+  e.target.value = "";
+};
+
+/* ---- install ---- */
+if (framed) $("installBox").hidden = $("backup").hidden = true;
+let prompt = null;
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  prompt = e;
+  $("install").hidden = false;
+  $("installSteps").hidden = true;
+});
+$("install").onclick = () => prompt && prompt.prompt();
+addEventListener("appinstalled", () => { $("installBox").hidden = true; });
+if (matchMedia("(display-mode:standalone)").matches || navigator.standalone) $("installBox").hidden = true;
+if (!framed) fetch("bank_rules.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(data => {
+  if (!data || !useRules(data)) return;
+  setBank($("f-region").value, $("f-bank").value);
+  draw();
+}).catch(() => {});  // offline or a bad file: keep the rules we have
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+setBank("Canada");
+draw();
+</script>
+</body>
+</html>
